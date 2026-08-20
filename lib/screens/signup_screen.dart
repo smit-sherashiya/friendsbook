@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../database/database_helper.dart';
+import '../models/user.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -27,9 +29,34 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void register() {
+  Future<void> register() async {
 
     if (_formKey.currentState!.validate()) {
+
+      bool exists = await DatabaseHelper.instance.emailExists(
+        emailController.text.trim(),
+      );
+
+      if (exists) {
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Email already registered"),
+          ),
+        );
+
+        return;
+      }
+
+      User user = User(
+        fullName: nameController.text.trim(),
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+
+      await DatabaseHelper.instance.insertUser(user);
+
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -39,7 +66,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
       Navigator.pop(context);
     }
-
   }
 
   @override

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'signup_screen.dart';
+import '../database/database_helper.dart';
+import '../models/user.dart';
+import 'home_screen.dart';
+import '../utils/session_manager.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,14 +27,46 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void login() {
+  Future<void> login() async {
+
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Login Successful"),
-        ),
+
+      User? user = await DatabaseHelper.instance.checkLogin(
+        emailController.text.trim(),
+        passwordController.text,
       );
+
+      if (!mounted) return;
+
+      if (user != null) {
+
+        await SessionManager.login(user.id!);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Welcome ${user.fullName}"),
+          ),
+        );
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const HomeScreen(),
+          ),
+        );
+
+      } else {
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Invalid Email or Password"),
+          ),
+        );
+
+      }
+
     }
+
   }
 
   @override
